@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:                     # plain-text variables
-      GROUP_ID_TEST: ${{ secrets.GROUP_ID_TEST }}
+      GRUPO_FINANZAS_ID: ${{ secrets.GRUPO_FINANZAS_ID }}
       WASENDER_API_KEY: ${{ secrets.WASENDER_API_KEY }}
       GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
 
