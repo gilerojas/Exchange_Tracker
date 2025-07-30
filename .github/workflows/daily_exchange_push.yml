@@ -14,6 +14,7 @@ jobs:
       GRUPO_FINANZAS_ID: ${{ secrets.GRUPO_FINANZAS_ID }}
       WASENDER_API_KEY: ${{ secrets.WASENDER_API_KEY }}
       GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
+      GOOGLE_CREDENTIALS_JSON: secrets/credentials.json  
 
     steps:
     - name: Checkout repo
