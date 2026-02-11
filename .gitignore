@@ -2,3 +2,38 @@
 /et_env
 /notebook
 /secrets
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+
+# Environments
+.env
+env/
+venv/
+ENV/
+et_env/
+
+# Secrets
+secrets/
+*.json
+cred_b64.txt
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
