@@ -1,27 +1,30 @@
 # Exchange Tracker
 
-Scraper diario de la tasa USD-DOP del Banco Popular que:
-- Extrae las tasas de compra/venta con Selenium (modo headless, pensado para GitHub Actions).
-- Envía la tasa por WhatsApp al grupo configurado.
-- Registra el valor diario en Google Sheets.
+Every morning at 6:37 (Santo Domingo time), a GitHub Actions job reads the day's USD to DOP buy and sell rates from Banco Popular's website, posts them to a WhatsApp group and adds a row to a Google Sheet. It has run daily since July 2025, so the team starts the day with the rate in hand and the sheet keeps the full history.
 
----
+## How it works
+| Step | File | What it does |
+|---|---|---|
+| Read | `src/scraper.py` | Opens the bank's page in headless Chrome (Selenium) and reads the buy and sell rates |
+| Send | `src/messenger.py` | Posts the rates to a WhatsApp group through WaSenderAPI |
+| Log | `src/sheets_logger.py` | Appends date, buy and sell to a Google Sheet (gspread, service account) |
+| Run | `main.py`, `.github/workflows/daily_exchange_push.yml` | Runs the three steps on a daily schedule, or by hand from the Actions tab |
 
-## Estructura principal
+## Run it
+1. Install: `pip install -r requirements.txt` (Chrome must be installed for Selenium).
+2. Set these variables in a local `.env`, or as repository secrets for Actions:
 
-- `main.py` – Punto de entrada: orquesta scraping → WhatsApp → Google Sheets.  
-- `src/scraper.py` – Lógica de scraping y manejo del navegador.  
-- `src/messenger.py` – Envío de mensajes vía API de WhatsApp.  
-- `src/sheets_logger.py` – Registro en Google Sheets.  
-- `notebook/` – Notebooks de exploración y debugging del scraper.  
-- `docs/` – Documentación adicional (incidentes, notas técnicas, etc.).
+| Variable | What it is |
+|---|---|
+| `WASENDER_API_KEY` | WaSenderAPI key |
+| `GRUPO_FINANZAS_ID` | WhatsApp group or number that receives the message |
+| `GOOGLE_SHEET_ID` | ID of the sheet that keeps the history |
+| `GOOGLE_CREDENTIALS_JSON` | Path to the Google service-account JSON (in Actions, decoded from the `GOOGLE_CREDENTIALS_B64` secret) |
 
----
+3. Run: `python main.py`
 
-## Logs de Incidentes
+No keys or IDs live in the code; everything comes from the environment.
 
-Documentación detallada de incidentes y cambios importantes del scraper:
-
-- [`2026-02-11_modal_ids_migration.md`](docs/incidents/2026-02-11_modal_ids_migration.md)  
-  Cambio de IDs de Banco Popular a sufijo `_modal` y simplificación del scraper.
-
+## Limits
+- It depends on the bank's page layout. When the page changed in February 2026, the job failed until the scraper was updated; what happened and how it was fixed is in [`docs/incidents/2026-02-11_modal_ids_migration.md`](docs/incidents/2026-02-11_modal_ids_migration.md).
+- One source (one bank), one currency pair.

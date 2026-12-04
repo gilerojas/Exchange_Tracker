@@ -6,6 +6,10 @@ on:
     - cron:  "37 10 * * *"
   workflow_dispatch:        # manual trigger
 
+permissions:
+  contents: read
+  actions: write           # lets the last step keep the schedule alive
+
 jobs:
   run-tracker:
     runs-on: ubuntu-latest
@@ -38,3 +42,11 @@ jobs:
     - name: Run tracker
       run: python main.py
 
+    # Public repos pause scheduled workflows after 60 days without activity.
+    # Re-enabling through the API resets that clock without a commit.
+    - name: Keep the schedule alive
+      if: always()
+      continue-on-error: true
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/daily_exchange_push.yml/enable"
